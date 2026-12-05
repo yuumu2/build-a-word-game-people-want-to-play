@@ -87,7 +87,7 @@ function burntRail(shift) {
   </aside>`;
 }
 
-export function counterScreen(shift, callout = '') {
+export function counterScreen(shift, callout = '', hero = false) {
   const word = builtWord(shift);
   const ready = canServe(shift);
   const status = ready ? 'READY TO SERVE' : word && !inPantry(word) ? 'NO PANTRY MATCH YET' : 'BUILD A WORD';
@@ -97,7 +97,7 @@ export function counterScreen(shift, callout = '') {
     <span class="streak ${shift.streak > 1 ? 'hot' : ''}">${flame} ×${multiplier} <span>STREAK</span></span>`;
 
   return `${header(stats)}
-    <main class="counter">
+    <main class="counter${hero ? ' cover-hero' : ''}">
       <div class="order-side">
         <article class="paper order">
           <div class="ticket-kicker">ORDER ${orderNumber(shift.index + 1)} <span>/ ${SHIFT_LENGTH}</span></div>
@@ -197,6 +197,19 @@ function rushShift(seed) {
   return shift;
 }
 
+function heroCoverShift(seed) {
+  let shift = startShift(seed);
+  let orderIndex = shift.orders.findIndex(order => order.target.length >= 8);
+  if (orderIndex < 0) {
+    shift = startShift(190);
+    orderIndex = shift.orders.findIndex(order => order.target.length >= 8);
+  }
+  while (shift.index < orderIndex) scriptServe(shift);
+  tick(shift, 2800);
+  for (const letter of shift.order.target) typeLetter(shift, letter);
+  return shift;
+}
+
 function endShift(seed) {
   const shift = startShift(seed);
   while (shift.order) {
@@ -209,6 +222,10 @@ function endShift(seed) {
 export function frozenScreen(shot, seed) {
   if (shot === 'howto') return { html: howToScreen() };
   if (shot === 'end') return { html: endScreen(endShift(seed)) };
+  if (shot === 'cover2') {
+    const shift = heroCoverShift(seed);
+    return { shift, html: counterScreen(shift, '', true) };
+  }
   if (shot !== 'cover' && shot !== 'rush') return null;
   const shift = shot === 'cover' ? coverShift(seed) : rushShift(seed);
   return { shift, html: counterScreen(shift, shot === 'cover' ? 'ONE LETTER WRONG!' : '') };

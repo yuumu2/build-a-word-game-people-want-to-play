@@ -1,15 +1,19 @@
 // Capture the four WORD DELI screenshots in real Chromium (CDP pipe),
 // serving game/ files through Fetch interception — no server, no network.
-// Usage: CHROME_BIN=<chromium> node capture.mjs [outdir]
+// Usage: CHROME_BIN=<chromium> node capture.mjs [outdir] [--cover2]
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
-const manifest = JSON.parse(await readFile(new URL('./shots.json', import.meta.url), 'utf8'));
-const output = process.argv[2] ?? 'screenshots';
+const args = process.argv.slice(2);
+const coverOnly = args.includes('--cover2');
+const manifest = coverOnly
+  ? [{ name: '1-cover2.jpg', query: '?shot=cover2&seed=190' }]
+  : JSON.parse(await readFile(new URL('./shots.json', import.meta.url), 'utf8'));
+const output = args.find(arg => arg !== '--cover2') ?? 'screenshots';
 const origin = 'http://127.0.0.1:8080';
-const markers = { cover: 'THE RECIPE', howto: 'HOW TO PLAY', rush: 'SPECIAL', end: 'SHIFT COMPLETE' };
+const markers = { cover: 'THE RECIPE', cover2: 'READY TO SERVE', howto: 'HOW TO PLAY', rush: 'SPECIAL', end: 'SHIFT COMPLETE' };
 const profile = await mkdtemp(join(tmpdir(), 'deli-chrome-'));
 const browser = spawn(process.env.CHROME_BIN ?? 'chromium', [
   '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
@@ -108,7 +112,7 @@ try {
     const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 }, sessionId);
     const bytes = Buffer.from(data, 'base64');
     if (bytes.length > 262144) throw new Error(`${name} exceeds 256 KiB (${bytes.length})`);
-    await writeFile(join(output, name), bytes);
+    await writeFile(join(output, name), bytes, { flag: coverOnly ? 'wx' : 'w' });
     console.log(`${name} ${bytes.length} bytes`);
   }
   if (errors.length) throw new Error(errors.join('\n'));

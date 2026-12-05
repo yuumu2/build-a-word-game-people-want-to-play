@@ -352,3 +352,58 @@ progress.urgent::-moz-progress-bar { background: var(--red); }
   .ending { padding: 22px 14px; }
   .restart { gap: 7px; }
 }
+.counter.cover-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "word word"
+    "recipe ready"
+    "recipe action";
+  grid-template-rows: auto auto 1fr;
+  gap: 20px 40px;
+  padding-block: 24px;
+}
+.cover-hero .workbench { display: contents; }
+.cover-hero .build-row {
+  grid-area: word;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(5px, 1vw, 13px);
+  margin: 0;
+}
+.cover-hero .build-row .tile {
+  font-size: clamp(24px, 7.8vw, 100px);
+  border-bottom-width: 8px;
+}
+.cover-hero .order-side { display: block; grid-area: recipe; }
+.cover-hero .order { padding-block: 20px 22px; }
+.cover-hero .rules li { min-height: 53px; }
+.cover-hero .patience { margin-top: 19px; }
+.cover-hero .build-head {
+  grid-area: ready;
+  justify-content: center;
+  padding-top: 54px;
+}
+.cover-hero .build-head span {
+  font: 900 clamp(22px, 3.4vw, 44px)/1.1 var(--wide);
+  letter-spacing: -.045em;
+}
+.cover-hero .counter-actions { grid-area: action; margin: 0; }
+.cover-hero .serve {
+  width: 100%;
+  min-height: 132px;
+  font-size: clamp(36px, 7vw, 94px);
+  letter-spacing: -.06em;
+}
+.cover-hero .build-head h2, .cover-hero .build-row .slot, .cover-hero .rack,
+.cover-hero .notices, .cover-hero .burnt-rail, .cover-hero .counter-controls,
+.cover-hero .send, .cover-hero .serve span { display: none; }
+
+@media (max-width: 740px) {
+  .counter.cover-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "word" "recipe" "ready" "action";
+    grid-template-rows: auto;
+    gap: 16px;
+  }
+  .cover-hero .build-head { padding-top: 4px; }
+  .cover-hero .serve { min-height: 72px; }
+}
